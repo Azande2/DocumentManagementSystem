@@ -300,66 +300,84 @@ Verify user exists in AspNetUsers table
 ---
  API Endpoints
 Authentication API
-text
+
 POST /Account/Login     - User login
+
 POST /Account/Register  - User registration
+
 POST /Account/Logout    - User logout
+
 Documents API
-text
+
 GET    /Documents           - List all documents
+
 GET    /Documents/{id}      - Get document details
+
 POST   /Documents/Upload    - Upload new document
+
 PUT    /Documents/{id}      - Update document
+
 DELETE /Documents/{id}      - Delete document
+
 Approval API
-text
+
 GET    /Approval           - Get approval queue
+
 POST   /Approval/Approve   - Approve document
+
 POST   /Approval/Reject    - Reject document
+
 POST   /Approval/Reset     - Reset document status
+
 Reports API
-text
+
 GET    /Reports           - View reports
+
 GET    /Reports/ExportPdf - Export PDF
+
 GET    /Reports/ExportExcel - Export Excel
 
 --- 
  Workflow Diagrams
  ---
 Document Approval Flow
-text
-[Document Uploaded]
-        ↓
-[Duplicate Check]
-        ↓
-    ┌─────┴─────┐
-    │ Duplicate │   [No Duplicate]
-    ↓           ↓
-[Flagged]    [Status: Pending]
-                ↓
-        [Reviewer Actions]
-                ↓
-    ┌─────┬─────┬─────┐
-    │     │     │     │
- [Approve] [Reject] [Request Info]
-    ↓       ↓           ↓
-[Process] [Notify]   [Follow-up]
-User Registration Flow
-text
-[User Registration]
-        ↓
-[Email Validation]
-        ↓
-[Create User Account]
-        ↓
-[Assign Default Role (Viewer)]
-        ↓
-[Auto-login & Redirect]
-        ↓
-[Home Dashboard]
-📊 Configuration Settings
-App Settings Configuration
-json
+
+Document Uploaded
+
+Duplicate Check
+
+If Duplicate → Document is Flagged
+
+If No Duplicate → Status set to Pending
+
+Reviewer Actions
+
+Approve → Document processed successfully
+
+Reject → User notified of rejection
+
+Request More Information → Follow-up initiated with uploader
+
+This workflow ensures document integrity, prevents duplicates, and enforces a structured approval process.
+
+ User Registration Flow
+
+User Registration
+
+Email Validation
+
+User Account Created
+
+Default Role Assigned (Viewer)
+
+Automatic Login
+
+Redirect to Home Dashboard 
+
+This flow provides a secure onboarding process with role-based access control from the start.
+
+ Configuration Settings
+Application Settings
 {
   "ApplicationSettings": {
     "MaxFileSizeMB": 10,
@@ -373,7 +391,9 @@ json
     "EnableSSL": true
   }
 }
- Contributing
+
+
+These settings control file uploads, session management, duplicate detection, and email functionality.
 
  ---
 Development Workflow
