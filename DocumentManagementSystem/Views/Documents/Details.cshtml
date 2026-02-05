@@ -1,0 +1,60 @@
+﻿@model DocumentManagementSystem.Models.Document
+
+@{
+    ViewData["Title"] = "Document Details";
+}
+
+<div class="container-fluid">
+    <h2 class="text-primary">Document Details</h2>
+    <hr />
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <dl class="row">
+                <dt class="col-sm-4 fw-semibold">File Name:</dt>
+                <dd class="col-sm-8">@Model.FileName</dd>
+
+                <dt class="col-sm-4 fw-semibold">Vendor:</dt>
+                <dd class="col-sm-8">@Model.VendorName</dd>
+
+                <dt class="col-sm-4 fw-semibold">Invoice #:</dt>
+                <dd class="col-sm-8">@Model.InvoiceNumber</dd>
+
+                <dt class="col-sm-4 fw-semibold">Invoice Date:</dt>
+                <dd class="col-sm-8">@Model.InvoiceDate.ToShortDateString()</dd>
+
+                <dt class="col-sm-4 fw-semibold">Total:</dt>
+                <dd class="col-sm-8">@Model.TotalAmount.ToString("C")</dd>
+
+                <dt class="col-sm-4 fw-semibold">Status:</dt>
+                <dd class="col-sm-8">
+                    <span class="badge
+                        @(Model.Status == DocumentManagementSystem.Models.DocumentStatus.Approved ? "bg-success" :
+                                                    Model.Status == DocumentManagementSystem.Models.DocumentStatus.Rejected ? "bg-danger" :
+                                                    "bg-info")">@Model.Status</span>
+                </dd>
+            </dl>
+        </div>
+
+        <div class="col-md-6">
+            <h5>Extracted Data 📄</h5>
+            <pre class="bg-light p-3 rounded">@Model.ExtractedDataJson</pre>
+
+            <h5 class="mt-4">Approval Actions ✅❌</h5>
+            <form asp-controller="Approval" asp-action="Approve" method="post" class="d-inline">
+                <input type="hidden" name="documentId" value="@Model.Id" />
+                <button class="btn btn-success rounded-pill me-2">Approve</button>
+            </form>
+            <form asp-controller="Approval" asp-action="Reject" method="post" class="d-inline">
+                <input type="hidden" name="documentId" value="@Model.Id" />
+                <button class="btn btn-danger rounded-pill">Reject</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="Index" class="btn btn-secondary rounded-pill">
+            <i class="fas fa-arrow-left"></i> Back to Documents
+        </a>
+    </div>
+</div>

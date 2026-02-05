@@ -1,0 +1,24 @@
+﻿@{
+    ViewData["Title"] = "Upload Document";
+}
+
+<div class="container-fluid">
+    <h2 class="text-primary mb-4">Upload Document 📄</h2>
+    <div class="d-flex gap-2">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary btn-sm">
+            <i class="fas fa-home"></i> Back to Home
+        </a>
+    </div>
+    <div class="card shadow-sm p-4 rounded-4">
+        <form method="post" enctype="multipart/form-data" asp-action="Upload">
+            <div class="mb-3">
+                <label for="file" class="form-label fw-semibold">Choose Invoice or Credit Note</label>
+                <input type="file" class="form-control" id="file" name="file" required />
+            </div>
+
+            <button type="submit" class="btn btn-success rounded-pill">
+                <i class="fas fa-upload"></i> Upload
+            </button>
+        </form>
+    </div>
+</div>

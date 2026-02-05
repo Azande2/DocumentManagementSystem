@@ -1,0 +1,154 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - DocuFlow Pro</title>
+
+    <!-- Bootstrap & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6f9;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #ffffff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            color: #4e73df !important;
+        }
+
+        .nav-link {
+            color: #555 !important;
+            font-weight: 500;
+        }
+
+            .nav-link:hover {
+                color: #4e73df !important;
+            }
+
+        /* Main content */
+        .main-content {
+            padding: 40px 20px;
+            min-height: calc(100vh - 80px);
+        }
+
+        .content-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        /* Workflow badges */
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .status-pending {
+            background: #17a2b8;
+        }
+        /* info */
+        .status-approved {
+            background: #28a745;
+        }
+        /* green */
+        .status-rejected {
+            background: #dc3545;
+        }
+        /* red */
+        .status-duplicate {
+            background: #ffc107;
+            color: #212529;
+        }
+        /* yellow */
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 12px;
+            background: #fff;
+            color: #888;
+            font-size: 14px;
+            box-shadow: 0 -3px 10px rgba(0,0,0,0.05);
+        }
+
+        /* Card hover effect */
+        .hover-scale:hover {
+            transform: scale(1.03);
+            transition: 0.2s;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background-color: #4e73df;
+            border: none;
+        }
+
+            .btn-primary:hover {
+                background-color: #224abe;
+            }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg mb-4">
+        <div class="container-fluid">
+            <span class="navbar-brand">DocuFlow Pro</span>
+
+            <ul class="navbar-nav ms-auto align-items-center">
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <li class="nav-item me-2">
+                        <a class="nav-link" asp-controller="Account" asp-action="Profile">
+                            <i class="fas fa-user-circle"></i> @User.Identity.Name
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-right-from-bracket"></i> Logout
+                            </button>
+                        </form>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item">
+                        <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Login">Login</a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container main-content">
+        <div class="content-card">
+            @RenderBody()
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        &copy; @DateTime.Now.Year - DocuFlow Pro 💙
+    </div>
+
+    @RenderSection("Scripts", required: false)
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+﻿@{
+    ViewData["Title"] = "Home";
+    Layout = "_Layout";
+}
+
+<div class="text-center mb-5">
+    <h1 class="fw-bold text-primary">Welcome back 👋</h1>
+    <p class="text-muted">
+        Manage your documents easily and securely from one place
+    </p>
+</div>
+
+<div class="row g-4">
+
+    <!-- Documents Card -->
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 rounded-4 h-100 hover-scale">
+            <div class="card-body text-center">
+                <i class="fas fa-folder-open fa-3x text-primary mb-3"></i>
+                <h5 class="card-title fw-semibold">Your Documents</h5>
+                <p class="card-text text-muted">
+                    View, manage, and organize all your uploaded documents.
+                </p>
+                <a asp-controller="Documents" asp-action="Index"
+                   class="btn btn-primary btn-sm rounded-pill">
+                    View Documents
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Card -->
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 rounded-4 h-100 hover-scale">
+            <div class="card-body text-center">
+                <i class="fas fa-cloud-upload-alt fa-3x text-success mb-3"></i>
+                <h5 class="card-title fw-semibold">Upload Files</h5>
+                <p class="card-text text-muted">
+                    Upload new documents quickly and securely.
+                </p>
+                <a asp-controller="Documents" asp-action="Upload"
+                   class="btn btn-success btn-sm rounded-pill">
+                    Upload Now
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Card -->
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 rounded-4 h-100 hover-scale">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line fa-3x text-warning mb-3"></i>
+                <h5 class="card-title fw-semibold">Reports</h5>
+                <p class="card-text text-muted">
+                    Generate reports and get insights on your documents.
+                </p>
+                <a asp-controller="Reports" asp-action="Index"
+                   class="btn btn-warning btn-sm rounded-pill text-white">
+                    View Reports
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="col-md-4">
+    <div class="card shadow-sm border-0 rounded-4 h-100 hover-scale">
+        <div class="card-body text-center">
+            <i class="fas fa-check-circle fa-3x text-info mb-3"></i>
+            <h5 class="card-title fw-semibold">Approval Queue</h5>
+            <p class="card-text text-muted">
+                Review, approve or reject pending documents.
+            </p>
+            <a asp-controller="Approval" asp-action="Index"
+               class="btn btn-info btn-sm rounded-pill text-white">
+                Review Documents
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Friendly Footer Message -->
+<div class="text-center mt-5">
+    <p class="text-muted">
+        💙 Built with ASP.NET Core · Secure · Simple · Fast
+    </p>
+</div>

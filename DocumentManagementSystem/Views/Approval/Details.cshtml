@@ -1,0 +1,97 @@
+﻿@model DocumentManagementSystem.Models.Document
+
+@{
+    ViewData["Title"] = "Document Details";
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary">Document Details</h2>
+            <p class="text-muted">Invoice #: @Model.InvoiceNumber</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Approval
+        </a>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-4">Invoice Number:</dt>
+                        <dd class="col-sm-8">@Model.InvoiceNumber</dd>
+
+                        <dt class="col-sm-4">Vendor Name:</dt>
+                        <dd class="col-sm-8">@Model.VendorName</dd>
+
+                        <dt class="col-sm-4">Invoice Date:</dt>
+                        <dd class="col-sm-8">@Model.InvoiceDate.ToShortDateString()</dd>
+
+                        <dt class="col-sm-4">Total Amount:</dt>
+                        <dd class="col-sm-8">@Model.TotalAmount.ToString("C")</dd>
+                    </dl>
+                </div>
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-4">Status:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge
+                                @(Model.Status == DocumentStatus.Approved ? "bg-success" :
+                                                                    Model.Status == DocumentStatus.Rejected ? "bg-danger" :
+                                                                    "bg-warning text-dark")">
+                                @Model.Status
+                            </span>
+                        </dd>
+
+                        <dt class="col-sm-4">Upload Date:</dt>
+                        <dd class="col-sm-8">@Model.UploadDate.ToString("f")</dd>
+
+                        <dt class="col-sm-4">File Name:</dt>
+                        <dd class="col-sm-8">@Model.FileName</dd>
+
+                        @if (Model.IsDuplicate)
+                        {
+                            <dt class="col-sm-4">Duplicate Check:</dt>
+                            <dd class="col-sm-8">
+                                <span class="badge bg-warning">Possible Duplicate</span>
+                            </dd>
+                        }
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-4 pt-3 border-top">
+                <h5 class="mb-3">Update Status</h5>
+                <div class="btn-group" role="group">
+                    @if (Model.Status == DocumentStatus.Pending)
+                    {
+                        <form asp-action="Approve" method="post" class="me-2">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-check"></i> Approve Document
+                            </button>
+                        </form>
+                        <form asp-action="Reject" method="post">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="fas fa-times"></i> Reject Document
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="Reset" method="post">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <button type="submit" class="btn btn-warning btn-lg">
+                                <i class="fas fa-undo"></i> Reset to Pending
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
