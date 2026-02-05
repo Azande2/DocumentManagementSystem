@@ -75,39 +75,29 @@ Visual status indicators with color-coded badges
  System Architecture
  ---
 Technology Stack
+
 text
+
 Frontend:    Bootstrap 5.3 + Font Awesome
+
 Backend:     ASP.NET Core MVC 8.0
+
 Database:    SQL Server / LocalDB
+
 ORM:         Entity Framework Core 8.0
+
 PDF Export:  QuestPDF
+
 Excel Export:ClosedXML
+
 Authentication: ASP.NET Core Identity
+
 Project Structure
+
 text
-DocumentManagementSystem/
-├── Controllers/
-│   ├── AccountController.cs      # User authentication
-│   ├── DocumentsController.cs    # Document CRUD operations
-│   ├── ApprovalController.cs     # Document approval workflow
-│   ├── ReportsController.cs      # Reporting and exports
-│   └── HomeController.cs         # Dashboard and navigation
-├── Models/
-│   ├── ApplicationUser.cs        # Extended Identity user
-│   ├── Document.cs              # Document entity model
-│   ├── ReportViewModel.cs       # Report data model
-│   └── AccountModels.cs         # Login/Register models
-├── Views/
-│   ├── Home/                    # Dashboard views
-│   ├── Documents/              # Document management views
-│   ├── Approval/               # Approval workflow views
-│   ├── Reports/                # Report generation views
-│   └── Account/                # Authentication views
-├── Services/                   # Business logic services
-├── Data/                      # Database context
-├── wwwroot/                   # Static files
-└── Program.cs                 # Application entry point
-🔧 Installation & Setup
+
+---
+ Installation & Setup
 Prerequisites
 .NET 8.0 SDK
 
@@ -118,7 +108,7 @@ SQL Server 2022 or SQL Server Express
 Step-by-Step Setup
 1. Clone the Repository
 bash
-git clone https://github.com/yourusername/DocumentManagementSystem.git
+git clone(https://github.com/Azande2/DocumentManagementSystem.git)
 cd DocumentManagementSystem
 2. Configure Database Connection
 Edit appsettings.json:
