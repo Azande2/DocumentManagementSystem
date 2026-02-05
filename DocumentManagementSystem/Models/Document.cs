@@ -62,11 +62,16 @@ namespace DocumentManagementSystem.Models
 
         public string DuplicateDetectionMethod { get; set; }
 
+
+
+        public string FileHash { get; set; }
+
         public string ExtractedDataJson { get; set; } = "{}";
 
         public ICollection<ApprovalHistory> ApprovalHistories { get; set; } = new List<ApprovalHistory>();
     }
 
+  
     // ================= ENUMS =================
     public enum ApprovalAction
     {

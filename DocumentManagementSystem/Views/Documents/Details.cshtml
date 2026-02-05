@@ -5,26 +5,76 @@
 }
 
 <div class="container-fluid">
+    <!-- BIG DUPLICATE WARNING BANNER -->
+    @if (Model.IsDuplicate)
+    {
+        <div class="alert alert-danger d-flex align-items-center" role="alert">
+            <div class="me-3">
+                <i class="fas fa-exclamation-triangle fa-3x"></i>
+            </div>
+            <div class="flex-grow-1">
+                <h3 class="alert-heading mb-1">⚠️ DUPLICATE DOCUMENT DETECTED!</h3>
+                <p class="mb-1"><strong>This document appears to be a duplicate!</strong> It matches another document in the system based on:</p>
+                <ul class="mb-1">
+                    <li>Vendor Name: <strong>@Model.VendorName</strong></li>
+                    <li>Invoice Number: <strong>@Model.InvoiceNumber</strong></li>
+                    <li>Total Amount: <strong>@Model.TotalAmount.ToString("C")</strong></li>
+                </ul>
+                <p class="mb-0"><strong>Action Required:</strong> Please verify this is not a duplicate invoice before approving.</p>
+            </div>
+        </div>
+    }
+
     <h2 class="text-primary">Document Details</h2>
+    @if (Model.IsDuplicate)
+    {
+        <span class="badge bg-danger rounded-pill fs-6">
+            <i class="fas fa-exclamation-circle"></i> DUPLICATE DETECTED
+        </span>
+    }
     <hr />
 
     <div class="row g-4">
         <div class="col-md-6">
             <dl class="row">
                 <dt class="col-sm-4 fw-semibold">File Name:</dt>
-                <dd class="col-sm-8">@Model.FileName</dd>
+                <dd class="col-sm-8">
+                    @Model.FileName
+                    @if (Model.IsDuplicate)
+                    {
+                        <span class="badge bg-danger ms-2">Duplicate</span>
+                    }
+                </dd>
 
                 <dt class="col-sm-4 fw-semibold">Vendor:</dt>
                 <dd class="col-sm-8">@Model.VendorName</dd>
 
                 <dt class="col-sm-4 fw-semibold">Invoice #:</dt>
-                <dd class="col-sm-8">@Model.InvoiceNumber</dd>
+                <dd class="col-sm-8">
+                    @Model.InvoiceNumber
+                    @if (Model.IsDuplicate)
+                    {
+                        <br />
+                        <small class="text-danger fw-bold">
+                            <i class="fas fa-exclamation-circle"></i> This invoice number may already exist!
+                        </small>
+                    }
+                </dd>
 
                 <dt class="col-sm-4 fw-semibold">Invoice Date:</dt>
                 <dd class="col-sm-8">@Model.InvoiceDate.ToShortDateString()</dd>
 
                 <dt class="col-sm-4 fw-semibold">Total:</dt>
-                <dd class="col-sm-8">@Model.TotalAmount.ToString("C")</dd>
+                <dd class="col-sm-8">
+                    @Model.TotalAmount.ToString("C")
+                    @if (Model.IsDuplicate)
+                    {
+                        <br />
+                        <small class="text-danger fw-bold">
+                            <i class="fas fa-exclamation-circle"></i> Duplicate amount detected!
+                        </small>
+                    }
+                </dd>
 
                 <dt class="col-sm-4 fw-semibold">Status:</dt>
                 <dd class="col-sm-8">
@@ -41,13 +91,28 @@
             <pre class="bg-light p-3 rounded">@Model.ExtractedDataJson</pre>
 
             <h5 class="mt-4">Approval Actions ✅❌</h5>
+
+            <!-- Enhanced approval buttons with duplicate warning -->
+            @if (Model.IsDuplicate)
+            {
+                <div class="alert alert-warning mb-3">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <strong>Warning:</strong> This is marked as a duplicate. Are you sure you want to approve it?
+                </div>
+            }
+
             <form asp-controller="Approval" asp-action="Approve" method="post" class="d-inline">
                 <input type="hidden" name="documentId" value="@Model.Id" />
-                <button class="btn btn-success rounded-pill me-2">Approve</button>
+                <button class="btn btn-success rounded-pill me-2"
+                        @(Model.IsDuplicate ? "onclick='return confirm(\"⚠️ WARNING: This document is marked as a DUPLICATE!\\n\\nAre you absolutely sure you want to approve it?\");'" : "")>
+                    <i class="fas fa-check"></i> Approve
+                </button>
             </form>
             <form asp-controller="Approval" asp-action="Reject" method="post" class="d-inline">
                 <input type="hidden" name="documentId" value="@Model.Id" />
-                <button class="btn btn-danger rounded-pill">Reject</button>
+                <button class="btn btn-danger rounded-pill">
+                    <i class="fas fa-times"></i> Reject
+                </button>
             </form>
         </div>
     </div>

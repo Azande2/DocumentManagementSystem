@@ -1,0 +1,28 @@
+﻿@model DocumentManagementSystem.Models.Document
+
+<h2 class="text-danger">Delete Document 🗑️</h2>
+
+<div class="alert alert-warning">
+    <strong>Are you sure?</strong> This action cannot be undone.
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">File</dt>
+    <dd class="col-sm-9">@Model.FileName</dd>
+
+    <dt class="col-sm-3">Vendor</dt>
+    <dd class="col-sm-9">@Model.VendorName</dd>
+
+    <dt class="col-sm-3">Invoice #</dt>
+    <dd class="col-sm-9">@Model.InvoiceNumber</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger rounded-pill">
+        <i class="fas fa-trash"></i> Delete
+    </button>
+    <a asp-action="Index" class="btn btn-secondary">
+        Cancel
+    </a>
+</form>

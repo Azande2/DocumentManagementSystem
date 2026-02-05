@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace DocumentManagementSystem.Controllers
@@ -28,23 +29,20 @@ namespace DocumentManagementSystem.Controllers
             _context = context;
         }
 
-        // ================= LIST DOCUMENTS =================
+        // ================= LIST =================
         public async Task<IActionResult> Index()
         {
             var documents = await _context.Documents
-                .Include(d => d.UploadedBy)
-                .Include(d => d.ApprovalHistories)
                 .OrderByDescending(d => d.UploadDate)
                 .ToListAsync();
-
             return View(documents);
         }
 
-        // ================= UPLOAD DOCUMENT =================
+        // ================= UPLOAD =================
         [HttpGet]
         public IActionResult Upload()
         {
-            return View();
+            return View(new UploadDocumentModel());
         }
 
         [HttpPost]
@@ -56,7 +54,6 @@ namespace DocumentManagementSystem.Controllers
 
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            // Load file content
             byte[] fileContent;
             using (var ms = new MemoryStream())
             {
@@ -64,121 +61,148 @@ namespace DocumentManagementSystem.Controllers
                 fileContent = ms.ToArray();
             }
 
-            // 🔹 AI Extraction
-            var extractedData = await _documentProcessor.ProcessDocument(fileContent);
+            string fileHash = ComputeFileHash(fileContent);
 
-            // Create Document entity
+            // 🔥 HARD BLOCK: HASH DUPLICATE
+            if (await _context.Documents.AnyAsync(d => d.FileHash == fileHash))
+            {
+                ModelState.AddModelError(string.Empty,
+                    "⚠️ This exact file has already been uploaded.");
+                return View(model);
+            }
+
+            var extracted = await _documentProcessor.ProcessDocument(fileContent);
+
             var document = new Document
             {
                 FileName = model.File.FileName,
                 FileType = model.File.ContentType,
                 FileSize = model.File.Length,
                 FileContent = fileContent,
+                FileHash = fileHash,
                 UploadDate = DateTime.UtcNow,
                 UploadedById = userId,
 
-                VendorName = extractedData.VendorName,
-                InvoiceNumber = extractedData.InvoiceNumber,
-                InvoiceDate = extractedData.InvoiceDate,
-                TotalAmount = extractedData.TotalAmount,
-                VATAmount = extractedData.VATAmount,
+                VendorName = extracted.VendorName,
+                InvoiceNumber = extracted.InvoiceNumber,
+                InvoiceDate = extracted.InvoiceDate,
+                TotalAmount = extracted.TotalAmount,
+                VATAmount = extracted.VATAmount,
 
                 Status = DocumentStatus.Pending,
                 CurrentStep = 1,
-                ExtractedDataJson = JsonSerializer.Serialize(extractedData)
+                ExtractedDataJson = JsonSerializer.Serialize(extracted)
             };
 
-            // 🔹 Duplicate Detection
+            // 🔍 BUSINESS DUPLICATE CHECK
             var duplicateCheck = await _duplicateChecker.CheckForDuplicates(document);
-            document.IsDuplicate = duplicateCheck.IsDuplicate;
-            document.DuplicateDetectionMethod = duplicateCheck.DetectionMethod;
+            if (duplicateCheck.IsDuplicate)
+            {
+                ModelState.AddModelError(string.Empty,
+                    $"⚠️ Duplicate detected based on {duplicateCheck.DetectionMethod}. Upload blocked.");
+                return View(model);
+            }
 
-            // Save document
+            document.IsDuplicate = false;
+            document.DuplicateDetectionMethod = "None";
+
             _context.Documents.Add(document);
             await _context.SaveChangesAsync();
 
-            // 🔹 Initialize 3-step approval workflow
-            for (int step = 1; step <= 3; step++)
-            {
-                var approval = new ApprovalHistory
-                {
-                    DocumentId = document.Id,
-                    UserId = userId, // placeholder for approvers
-                    Step = step,
-                    Action = ApprovalAction.Pending,
-                    ActionDate = DateTime.UtcNow,
-                    Comments = ""
-                };
-                _context.ApprovalHistories.Add(approval);
-            }
-
-            await _context.SaveChangesAsync();
-
-            TempData["Success"] = "Document uploaded successfully!";
-            if (document.IsDuplicate)
-                TempData["Warning"] = "Duplicate document detected!";
-
+            TempData["Success"] = "✅ Document uploaded successfully!";
             return RedirectToAction(nameof(Index));
         }
 
-        // ================= VIEW DOCUMENT DETAILS =================
+        // ================= DETAILS =================
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
-            var document = await _context.Documents
-                .Include(d => d.UploadedBy)
+            var doc = await _context.Documents.FirstOrDefaultAsync(d => d.Id == id);
+            if (doc == null) return NotFound();
+            return View(doc);
+        }
+
+        // ================= EDIT =================
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var doc = await _context.Documents.FindAsync(id);
+            if (doc == null) return NotFound();
+
+            var model = new UploadDocumentModel
+            {
+                // File cannot be edited, only metadata
+                DocumentType = DocumentType.Invoice // Default
+            };
+            return View(doc);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, Document model)
+        {
+            if (id != model.Id)
+                return NotFound();
+
+            if (!ModelState.IsValid)
+                return View(model);
+
+            // 🔹 Re-check duplicates based on business data
+            var duplicateCheck = await _duplicateChecker.CheckForDuplicates(model);
+            model.IsDuplicate = duplicateCheck.IsDuplicate;
+            model.DuplicateDetectionMethod = duplicateCheck.DetectionMethod;
+
+            _context.Documents.Update(model);
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "✅ Document updated successfully!";
+            return RedirectToAction(nameof(Details), new { id = model.Id });
+        }
+
+        // ================= DELETE =================
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var doc = await _context.Documents.FindAsync(id);
+            if (doc == null) return NotFound();
+            return View(doc);
+        }
+
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var doc = await _context.Documents
                 .Include(d => d.ApprovalHistories)
                 .FirstOrDefaultAsync(d => d.Id == id);
 
-            if (document == null)
-                return NotFound();
+            if (doc == null) return NotFound();
 
-            return View(document);
+            if (doc.ApprovalHistories.Any())
+                _context.ApprovalHistories.RemoveRange(doc.ApprovalHistories);
+
+            _context.Documents.Remove(doc);
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "✅ Document deleted successfully!";
+            return RedirectToAction(nameof(Index));
         }
 
-        // ================= REPORTS =================
-        [HttpGet]
-        public async Task<IActionResult> Reports(DateTime? from, DateTime? to)
+        // ================= HASH =================
+        private static string ComputeFileHash(byte[] bytes)
         {
-            var query = _context.Documents.AsQueryable();
-
-            if (from.HasValue)
-                query = query.Where(d => d.UploadDate >= from.Value);
-            if (to.HasValue)
-                query = query.Where(d => d.UploadDate <= to.Value);
-
-            var documents = await query
-                .Include(d => d.UploadedBy)
-                .Include(d => d.ApprovalHistories)
-                .ToListAsync();
-
-            var summary = new ReportSummary
-            {
-                TotalAmount = documents.Sum(d => d.TotalAmount),
-                TotalVAT = documents.Sum(d => d.VATAmount),
-                ApprovedCount = documents.Count(d => d.Status == DocumentStatus.Approved),
-                PendingCount = documents.Count(d => d.Status == DocumentStatus.Pending),
-                RejectedCount = documents.Count(d => d.Status == DocumentStatus.Rejected)
-            };
-
-            var model = new ReportViewModel
-            {
-                Documents = documents,
-                Parameters = new ReportParameters { DateFrom = from, DateTo = to },
-                Summary = summary
-            };
-
-            return View(model);
+            using var sha = SHA256.Create();
+            return Convert.ToBase64String(sha.ComputeHash(bytes));
         }
     }
 
-    // ================= UPLOAD DOCUMENT MODEL =================
+    // ================= VIEW MODEL =================
     public class UploadDocumentModel
     {
         [Required(ErrorMessage = "Please select a file")]
         public IFormFile File { get; set; }
 
-        [Required(ErrorMessage = "Please select a document type")]
+        [Required]
         public DocumentType DocumentType { get; set; }
     }
 

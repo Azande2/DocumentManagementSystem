@@ -5,9 +5,26 @@
 }
 
 <div class="container-fluid">
+    <!-- Add BIG DUPLICATE ALERT at the top -->
+    @if (Model != null && Model.Any(d => d.IsDuplicate))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <h4 class="alert-heading"><i class="fas fa-exclamation-triangle"></i> DUPLICATE DOCUMENTS DETECTED!</h4>
+            <p><strong>@Model.Count(d => d.IsDuplicate) duplicate document(s)</strong> have been detected in the system.</p>
+            <p class="mb-0">Please review these documents carefully as they may represent duplicate invoices or payments.</p>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2 class="text-primary">Documents</h2>
+            @if (Model != null && Model.Any(d => d.IsDuplicate))
+            {
+                <span class="badge bg-danger rounded-pill">
+                    <i class="fas fa-exclamation-circle"></i> @Model.Count(d => d.IsDuplicate) Duplicate(s)
+                </span>
+            }
         </div>
         <div class="d-flex gap-2">
             <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary btn-sm">
@@ -38,16 +55,36 @@
                 {
                     foreach (var doc in Model)
                     {
-                        <tr>
-                            <td>@doc.FileName</td>
-                            <td>@doc.VendorName</td>
-                            <td>@doc.InvoiceNumber</td>
-                            <td>@doc.TotalAmount.ToString("C")</td>
+                        <tr class="@(doc.IsDuplicate ? "table-warning" : "")">
                             <td>
-                                <span class="badge
-                                                    @(doc.Status == DocumentManagementSystem.Models.DocumentStatus.Approved ? "bg-success" :
-                                                                                                                  doc.Status == DocumentManagementSystem.Models.DocumentStatus.Rejected ? "bg-danger" :
-                                                                                                                  "bg-info")">@doc.Status</span>
+                                @doc.FileName
+                                @if (doc.IsDuplicate)
+                                {
+                                    <i class="fas fa-exclamation-triangle text-danger ms-1" title="Duplicate Document"></i>
+                                }
+                            </td>
+                            <td>@doc.VendorName</td>
+                            <td>
+                                @doc.InvoiceNumber
+                                @if (doc.IsDuplicate)
+                                {
+                                    <br />
+                                    <small class="text-danger"><i class="fas fa-exclamation-circle"></i> Possible duplicate</small>
+                                }
+                            </td>
+                            <td>
+                                @doc.TotalAmount.ToString("C")
+                                @if (doc.IsDuplicate)
+                                {
+                                    <br />
+                                    <small class="text-danger">Duplicate amount detected</small>
+                                }
+                    </td>
+                    <td>
+                        <span class="badge
+                                    @(doc.Status == DocumentManagementSystem.Models.DocumentStatus.Approved ? "bg-success" :
+                                                                    doc.Status == DocumentManagementSystem.Models.DocumentStatus.Rejected ? "bg-danger" :
+                                                                    "bg-info")">@doc.Status</span>
                     </td>
                     <td>
                         <a asp-action="Details" asp-route-id="@doc.Id" class="btn btn-sm btn-info">
@@ -61,7 +98,10 @@
                         </a>
                         @if (doc.IsDuplicate)
                                 {
-                                    <span class="badge bg-warning ms-2">Duplicate</span>
+                                    <span class="badge bg-danger ms-2" data-bs-toggle="tooltip" data-bs-placement="top"
+                                          title="This document has the same vendor, invoice number, or amount as another document!">
+                                        <i class="fas fa-exclamation-circle"></i> DUPLICATE
+                                    </span>
                                 }
                             </td>
                         </tr>
@@ -83,6 +123,14 @@
         const searchTerm = this.value.toLowerCase();
         document.querySelectorAll('tbody tr').forEach(row => {
             row.style.display = row.textContent.toLowerCase().includes(searchTerm) ? '' : 'none';
+        });
+    });
+
+    // Initialize tooltips for duplicate badges
+    document.addEventListener('DOMContentLoaded', function() {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
         });
     });
 </script>

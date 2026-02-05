@@ -25,4 +25,12 @@
     <PackageReference Include="Tesseract" Version="5.2.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EditorConfigFiles Remove="C:\Users\zandi\source\repos\DocumentManagementSystem\DocumentManagementSystem\.editorconfig" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="C:\Users\zandi\source\repos\DocumentManagementSystem\DocumentManagementSystem\.editorconfig" />
+  </ItemGroup>
+
 </Project>
