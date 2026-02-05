@@ -208,38 +208,7 @@ PDF Export: Generates formatted PDF report
 
 Excel Export: Creates downloadable Excel file
 
- Database Schema
-Users Table (AspNetUsers)
-sql
-CREATE TABLE AspNetUsers (
-    Id INT PRIMARY KEY IDENTITY,
-    UserName NVARCHAR(256),
-    Email NVARCHAR(256),
-    FirstName NVARCHAR(100),
-    LastName NVARCHAR(100),
-    -- Additional Identity fields
-)
-Documents Table
-sql
-CREATE TABLE Documents (
-    Id INT PRIMARY KEY IDENTITY,
-    InvoiceNumber NVARCHAR(100) NOT NULL,
-    VendorName NVARCHAR(200) NOT NULL,
-    InvoiceDate DATETIME NOT NULL,
-    TotalAmount DECIMAL(18,2) NOT NULL,
-    Status INT NOT NULL, -- 0=Pending, 1=Approved, 2=Rejected
-    FileName NVARCHAR(500),
-    FilePath NVARCHAR(1000),
-    IsDuplicate BIT DEFAULT 0,
-    UploadDate DATETIME DEFAULT GETDATE()
-)
-Roles Table (AspNetRoles)
-sql
-CREATE TABLE AspNetRoles (
-    Id INT PRIMARY KEY IDENTITY,
-    Name NVARCHAR(256) -- Admin, Finance, Manager, Reviewer, Viewer
-)
-
+---
  Security Features
 Authentication
 Password hashing with Identity
